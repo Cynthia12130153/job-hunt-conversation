@@ -156,7 +156,7 @@ fetch('audio.mp3').then(r=>r.blob()).then(b=>{const t=au.currentTime;au.src=URL.
 
 function mark(i){if(i===cur)return;document.querySelectorAll('.ln.on').forEach(e=>e.classList.remove('on'));cur=i;
   if(i>=0){const el=document.getElementById('l'+i);el.classList.add('on');
-    const r=el.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight)el.scrollIntoView({behavior:'smooth',block:'center'});}}
+    const r=el.getBoundingClientRect();if(mode==='all'&&(r.top<70||r.bottom>innerHeight))el.scrollIntoView({behavior:'smooth',block:'center'});}}
 function stop(){au.pause();cancelAnimationFrame(raf);mark(-1);mode='one';setAll(false);}
 function tick(){
   const t=au.currentTime;
