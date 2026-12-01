@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Conversation No.1 點讀</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,700;1,500&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm study handout, friendly and precise
+   IDEA: the class handout turned into a talking script
+   PICTURE: the dialogue itself, each line a tappable card with a play ring
+   COLOUR and TYPE: handout navy ink on paper; rose for Michelle, teal for Michael; Lora italic + Noto Sans TC
+   LAYOUT: sticky control bar, single reading column, vocab chips under each translation */
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f5f1,#121419);--card:light-dark(#ffffff,#1b1e26);--ink:light-dark(#1d2433,#f2f3f7);
+--zh:light-dark(#2a2f3a,#dfe2ea);--mute:light-dark(#5b6270,#a3a9b8);--line:light-dark(#dcd8d0,#2e333f);
+--she:light-dark(#d2573f,#ff9e86);--he:light-dark(#3566b0,#8db6f2);
+--sheBg:light-dark(#fdece6,#33211f);--heBg:light-dark(#e6effb,#1a2638);
+--sheChip:light-dark(#ffffff,#45302c);--heChip:light-dark(#ffffff,#25344b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+header{padding:28px max(5vw,16px) 8px;max-width:820px;margin:auto}
+h1{font:700 clamp(30px,6vw,44px)/1.05 Lora,serif;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--mute);margin:0;font-size:15px}
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar>div{max-width:820px;margin:auto;padding:10px max(5vw,16px);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.lbl{font-size:13px;color:var(--mute)}
+.seg{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:none;color:var(--ink);font:500 14px "Noto Sans TC";padding:0 12px;min-height:40px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;font:500 14px "Noto Sans TC";padding:0 14px;min-height:40px;cursor:pointer}
+.btn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible{outline:3px solid var(--she);outline-offset:2px}
+main{max-width:820px;margin:auto;padding:16px max(5vw,16px) 64px;display:grid;gap:14px}
+.ln{background:var(--tint);border:2px solid transparent;border-left:8px solid var(--c);border-radius:16px;padding:14px 16px 14px 14px;display:grid;grid-template-columns:48px minmax(0,1fr);gap:4px 12px;transition:border-color .25s,box-shadow .25s}
+.ln{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ln:hover{box-shadow:0 4px 16px color-mix(in srgb,var(--c) 18%,transparent)}
+.ln:active{transform:scale(.995)}
+.ln.on{border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 30%,transparent),0 8px 24px color-mix(in srgb,var(--c) 25%,transparent)}
+.ln[data-s=Michelle]{--c:var(--she);--tint:var(--sheBg);--chip:var(--sheChip)}
+.ln[data-s=Michael]{--c:var(--he);--tint:var(--heBg);--chip:var(--heChip);margin-left:clamp(0px,4vw,36px)}
+.ln[data-s=Michelle]{margin-right:clamp(0px,4vw,36px)}
+.play{grid-row:span 3;width:48px;height:48px;border-radius:50%;border:2px solid var(--c);background:none;color:var(--c);cursor:pointer;display:grid;place-items:center;position:relative}
+.play svg{width:18px;height:18px;fill:currentColor}
+.ln.on .play{background:var(--c);color:var(--card)}
+.ring{position:absolute;inset:-5px;border-radius:50%;border:2px solid var(--c);opacity:0}
+.ln.on .ring{animation:pulse 1.4s ease-out infinite}
+@keyframes pulse{0%{transform:scale(.9);opacity:.7}100%{transform:scale(1.25);opacity:0}}
+@media(prefers-reduced-motion:reduce){.ln.on .ring{animation:none}}
+.who{display:flex;gap:8px;align-items:center}
+.who b{font:700 14px Lora,serif;background:var(--c);color:var(--card);padding:2px 10px;border-radius:999px}
+.who span{font:400 13px "Noto Sans TC";color:var(--mute)}
+.en{font:italic 500 18px/1.5 Lora,serif;margin:0;cursor:pointer}
+.en u{text-decoration-color:var(--c);text-underline-offset:3px}
+.zh{margin:2px 0 0;color:var(--zh);font-size:16px}
+body.hidezh .zh{filter:blur(6px);cursor:pointer}
+body.hidezh .zh.peek{filter:none}
+.voc{grid-column:2;display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;padding-top:10px;border-top:1px dashed color-mix(in srgb,var(--c) 50%,transparent)}
+.w{display:flex;align-items:center;gap:8px;border:1px solid color-mix(in srgb,var(--c) 40%,transparent);background:var(--chip);color:var(--ink);border-radius:12px;padding:6px 12px 6px 8px;min-height:44px;cursor:pointer;text-align:left;font:inherit}
+.w i{width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;flex:none}
+.w i svg{width:12px;height:12px;fill:currentColor}
+.w b{font:700 15px Lora,serif;display:block}
+.w small{font-size:13px;color:var(--mute);display:block;line-height:1.35}
+.w.say{outline:2px solid var(--c)}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+#msg{min-height:20px;font-size:13px;color:var(--she)}
+@media(max-width:600px){.ln{grid-template-columns:40px minmax(0,1fr);padding:12px}.play{width:40px;height:40px}.en{font-size:17px}.voc{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Conversation No.1</h1>
+  <p class="sub">點任何一句的區塊就能聽原音（再點一次停止）；底下單字卡點一下就念給你聽。</p>
+  <p class="sub" style="margin-top:6px"><b style="color:var(--she)">■ Michelle（珊瑚色）</b>　<b style="color:var(--he)">■ Michael（藍色）</b></p>
+</header>
+<div class="bar"><div>
+  <span class="lbl">語速</span>
+  <div class="seg" id="spd">
+    <button data-r="0.5">0.5×</button><button data-r="0.75">0.75×</button><button data-r="0.9">0.9×</button><button data-r="1" aria-pressed="true">1×</button><button data-r="1.25">1.25×</button>
+  </div>
+  <button class="btn" id="all" aria-pressed="false">▶ 全部播放</button>
+  <button class="btn" id="rep" aria-pressed="false">單句重複</button>
+  <button class="btn" id="hz" aria-pressed="false">遮住中文</button>
+  <span class="lbl">畫面</span>
+  <div class="seg" id="thm">
+    <button data-t="light">亮色</button><button data-t="dark">暗色</button>
+  </div>
+  <div id="msg" role="status"></div>
+</div></div>
+<main id="list"></main>
+<audio id="au" preload="auto" src="audio.mp3"></audio>
+<script>
+{
+const P='<svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>';
+const Sp='<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+const D=[
+{s:"Michelle",t:[1.4,4.45],en:"Are you ready for tomorrow afternoon’s presentation, Michael?",
+ zh:"Michael，明天下午的簡報準備好了嗎？",
+ v:[["presentation","/ˌprɛzənˈteɪʃən/","n. 簡報；上台報告"]]},
+{s:"Michael",t:[4.85,12.7],en:"Not yet. I have to review a lot of information about <u>marketing</u> <u>strategies</u>. And I get so scared when I have to speak in front of people.",
+ zh:"還沒耶。行銷策略的資料我還有一大堆要消化。而且我只要一想到得在大家面前講話，就緊張得要命。",
+ v:[["marketing","/ˈmɑrkɪtɪŋ/","n. 行銷"],["strategy","/ˈstrætədʒi/","n. 策略（複數 strategies）"],["review","/rɪˈvju/","v. 仔細看過、複習"],["scared","/skɛrd/","adj. 害怕的"]]},
+{s:"Michelle",t:[12.95,21.0],en:"<u>I hear you</u>. It’s a big fear for a lot of people. As a matter of fact, I could <u>barely</u> do that when I was in high school and college.",
+ zh:"我懂你的感受，很多人都怕這件事。老實說，我高中、大學的時候也幾乎沒辦法上台講話。",
+ v:[["I hear you","","片語 我懂你的意思／我能體會"],["barely","/ˈbɛrli/","adv. 幾乎不；勉強"],["as a matter of fact","","片語 事實上、老實說"]]},
+{s:"Michael",t:[22.2,28.8],en:"Really? You’re just being modest. I saw you give a speech to the whole company last week, and you were so confident.",
+ zh:"真的假的？你太謙虛了啦。上禮拜你在全公司面前演講，整個人超有自信的。",
+ v:[["modest","/ˈmɑdɪst/","adj. 謙虛的"],["confident","/ˈkɑnfədənt/","adj. 有自信的"],["speech","/spitʃ/","n. 演講"]]},
+{s:"Michelle",t:[28.95,31.95],en:"That’s exactly the key: confidence.",
+ zh:"重點就在這裡——自信。",
+ v:[["confidence","/ˈkɑnfədəns/","n. 自信"]]},
+{s:"Michael",t:[32.1,37.75],en:"You make it sound so easy, but confidence is not what you can simply get like a cup of coffee.",
+ zh:"你說得倒輕鬆，自信又不像一杯咖啡，想要就買得到。",
+ v:[["simply","/ˈsɪmpli/","adv. 單純地、輕易地"]]},
+{s:"Michelle",t:[38.0,47.6],en:"Confidence and a cup of coffee? That’s a <u>weird</u> comparison, but you’re right. You don’t get confidence with just one click. You need to develop it.",
+ zh:"拿自信跟咖啡比？這比喻有點怪，不過你說得沒錯。自信不是按一下就會有的，得靠自己慢慢培養。",
+ v:[["weird","/wɪrd/","adj. 奇怪的"],["comparison","/kəmˈpærəsən/","n. 比較；比喻"],["develop","/dɪˈvɛləp/","v. 培養、發展"]]},
+{s:"Michael",t:[47.65,51.85],en:"But the problem is how? How do you develop confidence?",
+ zh:"可問題是要怎麼做？自信到底要怎麼培養？",v:[]},
+{s:"Michelle",t:[52.2,62.2],en:"There is really no secret to it. Like a lot of things, it takes practice. Do it over and over again until you feel confident and comfortable on <u>stage</u>.",
+ zh:"其實沒什麼祕訣。就跟很多事一樣，靠的是練習。一練再練，直到你站上台時既有自信、又覺得自在為止。",
+ v:[["stage","/steɪdʒ/","n. 舞台；講台"],["comfortable","/ˈkʌmftəbəl/","adj. 自在的、舒服的"],["over and over again","","片語 一再地、反覆地"]]},
+{s:"Michael",t:[62.3,70.85],en:"You’re doing it again, making it sound so simple. How do I become comfortable in front of people? It’s just not in my <u>nature</u>.",
+ zh:"你又來了，講得好像很簡單。我要怎麼在別人面前自在起來？我天生就不是那種個性啊。",
+ v:[["nature","/ˈneɪtʃər/","n. 天性、本性"]]},
+{s:"Michelle",t:[70.9,80.3],en:"Confidence has nothing to do with one’s nature. Believe it or not. Even if it is not in your nature, confidence will become natural to you through practice.",
+ zh:"自信跟天性一點關係也沒有，信不信由你。就算你天生不是這種個性，只要多練習，自信也會慢慢變得自然而然。",
+ v:[["have nothing to do with","","片語 與…無關"],["natural","/ˈnætʃərəl/","adj. 自然的"],["believe it or not","","片語 信不信由你"]]},
+{s:"Michael",t:[80.4,84.15],en:"Really? That’s it? All you need is practice?",
+ zh:"真的？就這樣？只要練習就好？",v:[]},
+{s:"Michelle",t:[84.2,93.95],en:"Well, there are other tips, but yes, everything starts from <u>repetition</u>. No one can teach you how to be <u>calm</u> in front of an <u>audience</u>. It’s <u>up to you</u> to <u>work through</u> your fear.",
+ zh:"嗯，當然還有其他小技巧，但沒錯，一切都從反覆練習開始。沒有人教得會你怎麼在觀眾面前保持冷靜，要克服恐懼，終究得靠你自己。",
+ v:[["repetition","/ˌrɛpəˈtɪʃən/","n. 反覆、重複練習"],["calm","/kɑm/","adj. 冷靜的、鎮定的"],["audience","/ˈɔdiəns/","n. 觀眾、聽眾"],["up to you","","片語 取決於你、由你決定"],["work through","","片語 克服、一步步處理"]]},
+{s:"Michael",t:[94.0,101.2],en:"Okay. Then I guess tomorrow will be just another opportunity for me to improve. Thanks, Michelle.",
+ zh:"好吧，那明天就當作又一次讓自己進步的機會吧。謝啦，Michelle。",
+ v:[["opportunity","/ˌɑpərˈtunəti/","n. 機會"],["improve","/ɪmˈpruv/","v. 進步、改善"]]},
+{s:"Michelle",t:[101.35,103.4],en:"No problem. Good luck!",zh:"不客氣，祝你順利！",v:[]}
+];
+const zhName={Michelle:"女",Michael:"男"};
+const fmt=x=>`${Math.floor(x/60)}:${String(Math.floor(x%60)).padStart(2,'0')}`;
+const list=document.getElementById('list');
+list.innerHTML=D.map((d,i)=>`<section class="ln" data-s="${d.s}" id="l${i}">
+<button class="play" data-i="${i}" aria-label="播放第${i+1}句">${P}<span class="ring"></span></button>
+<div class="who"><b>${d.s}</b><span>${fmt(d.t[0])}</span></div>
+<p class="en" data-i="${i}">${d.en}</p>
+<p class="zh">${d.zh}</p>
+${d.v.length?`<div class="voc">${d.v.map(w=>`<button class="w" data-w="${w[0]}"><i>${Sp}</i><span><b>${w[0]}</b><small>${w[1]?w[1]+' ':''}${w[2]}</small></span></button>`).join('')}</div>`:''}
+</section>`).join('');
+
+const au=document.getElementById('au'),msg=document.getElementById('msg');
+let rate=1,cur=-1,stopAt=null,mode='one',rep=false,raf=0;
+// load audio as a blob so seeking works on every phone
+fetch('audio.mp3').then(r=>r.blob()).then(b=>{const t=au.currentTime;au.src=URL.createObjectURL(b);au.currentTime=t;}).catch(()=>{});
+
+function mark(i){if(i===cur)return;document.querySelectorAll('.ln.on').forEach(e=>e.classList.remove('on'));cur=i;
+  if(i>=0){const el=document.getElementById('l'+i);el.classList.add('on');
+    const r=el.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight)el.scrollIntoView({behavior:'smooth',block:'center'});}}
+function stop(){au.pause();cancelAnimationFrame(raf);mark(-1);mode='one';setAll(false);}
+function tick(){
+  const t=au.currentTime;
+  if(mode==='all'){const i=D.findIndex(d=>t>=d.t[0]-0.1&&t<d.t[1]);if(i>=0)mark(i);if(t>=D[D.length-1].t[1]||au.ended){stop();return;}}
+  else if(stopAt!==null&&t>=stopAt){
+    if(rep){au.pause();setTimeout(()=>{if(mode==='one'&&cur>=0)playLine(cur);},600);return;}
+    stop();return;}
+  if(!au.paused)raf=requestAnimationFrame(tick);
+}
+function go(at){speechSynthesis&&speechSynthesis.cancel();au.playbackRate=rate;au.preservesPitch=true;au.webkitPreservesPitch=true;
+  au.currentTime=at;const p=au.play();if(p)p.catch(()=>{msg.textContent='音訊還在載入，請再點一次';});
+  cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);}
+function playLine(i){mode='one';setAll(false);stopAt=D[i].t[1];mark(-1);mark(i);msg.textContent='';go(D[i].t[0]);}
+function setAll(on){const b=document.getElementById('all');b.setAttribute('aria-pressed',on);b.textContent=on?'■ 停止':'▶ 全部播放';}
+
+list.addEventListener('click',e=>{
+  const w=e.target.closest('.w');
+  if(w){say(w);return;}
+  const z=e.target.closest('.zh');if(z&&document.body.classList.contains('hidezh')){z.classList.toggle('peek');return;}
+  const p=e.target.closest('.ln');if(!p)return;
+  const i=+p.id.slice(1);
+  if(cur===i&&!au.paused&&mode==='one'){stop();return;}
+  playLine(i);
+});
+document.getElementById('all').onclick=()=>{
+  if(mode==='all'&&!au.paused){stop();return;}
+  const start=cur>=0?cur:0;mode='all';stopAt=null;setAll(true);mark(-1);go(D[start].t[0]);
+};
+document.getElementById('rep').onclick=e=>{rep=!rep;e.currentTarget.setAttribute('aria-pressed',rep);};
+document.getElementById('hz').onclick=e=>{const on=document.body.classList.toggle('hidezh');e.currentTarget.setAttribute('aria-pressed',on);
+  document.querySelectorAll('.zh.peek').forEach(z=>z.classList.remove('peek'));msg.textContent=on?'點模糊的中文可以偷看':'';};
+document.getElementById('spd').onclick=e=>{const b=e.target.closest('button');if(!b)return;rate=+b.dataset.r;au.playbackRate=rate;
+  document.querySelectorAll('#spd button').forEach(x=>x.setAttribute('aria-pressed',x===b));};
+
+const thm=document.getElementById('thm');
+function setTheme(t){document.documentElement.dataset.theme=t;thm.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));
+  try{localStorage.setItem('conv1-theme',t)}catch(e){}}
+let saved=null;try{saved=localStorage.getItem('conv1-theme')}catch(e){}
+setTheme(saved||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+thm.onclick=e=>{const b=e.target.closest('button');if(b)setTheme(b.dataset.t);};
+
+let voice=null;
+function pickVoice(){if(!('speechSynthesis' in window))return;const vs=speechSynthesis.getVoices().filter(v=>/^en[-_]US/i.test(v.lang));
+  voice=vs.find(v=>/Samantha|Google US|Aria|Jenny|Natural/i.test(v.name))||vs[0]||null;}
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}
+function say(btn){
+  if(!('speechSynthesis' in window)){msg.textContent='這個瀏覽器不支援單字發音';return;}
+  if(!au.paused){au.pause();cancelAnimationFrame(raf);mode='one';setAll(false);}
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(btn.dataset.w);u.lang='en-US';if(voice)u.voice=voice;u.rate=Math.max(0.5,Math.min(rate,1.3))*0.9;
+  document.querySelectorAll('.w.say').forEach(x=>x.classList.remove('say'));btn.classList.add('say');
+  u.onend=()=>btn.classList.remove('say');speechSynthesis.speak(u);
+}
+au.addEventListener('pause',()=>{if(mode==='all'&&au.currentTime<D[D.length-1].t[1]-0.2)setAll(false);});
+}
+</script>
+</body>
+</html>
