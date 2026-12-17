@@ -64,6 +64,9 @@ body.hidezh .zh.peek{filter:none}
 .w b{font:700 13.5px Lora,serif;display:block}
 .w small{font-size:12px;color:var(--mute);display:block;line-height:1.35}
 .w.say{outline:2px solid var(--c)}
+.roles{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.role{border:2px solid var(--c);background:var(--tint);color:var(--ink);border-radius:999px;font:700 13px "Noto Sans TC";padding:0 14px;min-height:38px;cursor:pointer}
+.role[aria-pressed=true]{background:var(--c);color:var(--card)}
 .note{font-size:13px;color:var(--mute);margin:8px 0 0}
 #msg{min-height:20px;font-size:13px;color:var(--she)}
 @media(max-width:600px){.ln{grid-template-columns:40px minmax(0,1fr);padding:12px}.play{width:40px;height:40px}.en{font-size:15px}.voc{grid-column:1/-1}}
@@ -72,8 +75,8 @@ body.hidezh .zh.peek{filter:none}
 <body>
 <header>
   <h1>Conversation No.3</h1>
-  <p class="sub">點任何一句的區塊就能聽原音（再點一次停止）；底下單字卡點一下就念給你聽。</p>
-  <p class="sub" style="margin-top:6px"><b style="color:var(--she)">■ Fiona（珊瑚色）</b>　<b style="color:var(--he)">■ Frank（藍色）</b></p>
+  <p class="sub">點任何一句的區塊就能聽原音（再點一次停止）；按下面的顏色按鈕，只連續播放那個人的台詞；底下單字卡點一下就念給你聽。</p>
+  <div class="roles"><button class="role" data-who="Fiona" style="--c:var(--she);--tint:var(--sheBg)">▶ 只聽 Fiona（珊瑚色）</button><button class="role" data-who="Frank" style="--c:var(--he);--tint:var(--heBg)">▶ 只聽 Frank（藍色）</button></div>
 </header>
 <div class="bar"><div>
   <span class="lbl">語速</span>
@@ -812,11 +815,15 @@ fetch('audio.mp3').then(r=>r.blob()).then(b=>{const t=au.currentTime;au.src=URL.
 
 function mark(i){if(i===cur)return;document.querySelectorAll('.ln.on').forEach(e=>e.classList.remove('on'));cur=i;
   if(i>=0){const el=document.getElementById('l'+i);el.classList.add('on');
-    const r=el.getBoundingClientRect();if(mode==='all'&&(r.top<70||r.bottom>innerHeight))el.scrollIntoView({behavior:'smooth',block:'center'});}}
-function stop(){au.pause();cancelAnimationFrame(raf);mark(-1);mode='one';setAll(false);}
+    const r=el.getBoundingClientRect();if(mode!=='one'&&(r.top<70||r.bottom>innerHeight))el.scrollIntoView({behavior:'smooth',block:'center'});}}
+function stop(){au.pause();cancelAnimationFrame(raf);mark(-1);mode='one';setAll(false);setRole(null);}
+let queue=[],qi=0,who=null;
+function setRole(w){who=w;document.querySelectorAll('.role').forEach(x=>{const on=x.dataset.who===w;x.setAttribute('aria-pressed',on);x.textContent=(on?'■ 停止 ':'▶ 只聽 ')+x.dataset.who+(x.dataset.who===document.querySelectorAll('.role')[0].dataset.who?'（珊瑚色）':'（藍色）');});}
+function playQ(){const i=queue[qi];stopAt=D[i].t[1];mark(i);go(D[i].t[0]);}
 function tick(){
   const t=au.currentTime;
   if(mode==='all'){const i=D.findIndex(d=>t>=d.t[0]-0.1&&t<d.t[1]);if(i>=0)mark(i);if(t>=D[D.length-1].t[1]||au.ended){stop();return;}}
+  else if(mode==='role'&&t>=stopAt){qi++;if(qi<queue.length){au.pause();setTimeout(()=>{if(mode==='role')playQ();},350);}else stop();return;}
   else if(stopAt!==null&&t>=stopAt){
     if(rep){au.pause();setTimeout(()=>{if(mode==='one'&&cur>=0)playLine(cur);},600);return;}
     stop();return;}
@@ -825,7 +832,7 @@ function tick(){
 function go(at){speechSynthesis&&speechSynthesis.cancel();au.playbackRate=rate;au.preservesPitch=true;au.webkitPreservesPitch=true;
   au.currentTime=at;const p=au.play();if(p)p.catch(()=>{msg.textContent='音訊還在載入，請再點一次';});
   cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);}
-function playLine(i){mode='one';setAll(false);stopAt=D[i].t[1];mark(-1);mark(i);msg.textContent='';go(D[i].t[0]);}
+function playLine(i){mode='one';setAll(false);setRole(null);stopAt=D[i].t[1];mark(-1);mark(i);msg.textContent='';go(D[i].t[0]);}
 function setAll(on){const b=document.getElementById('all');b.setAttribute('aria-pressed',on);b.textContent=on?'■ 停止':'▶ 全部播放';}
 
 list.addEventListener('click',e=>{
@@ -839,8 +846,12 @@ list.addEventListener('click',e=>{
 });
 document.getElementById('all').onclick=()=>{
   if(mode==='all'&&!au.paused){stop();return;}
-  const start=cur>=0?cur:0;mode='all';stopAt=null;setAll(true);mark(-1);go(D[start].t[0]);
+  const start=cur>=0?cur:0;setRole(null);mode='all';stopAt=null;setAll(true);mark(-1);go(D[start].t[0]);
 };
+document.querySelectorAll('.role').forEach(btn=>btn.onclick=()=>{const w=btn.dataset.who;
+  if(mode==='role'&&who===w){stop();return;}
+  setAll(false);mode='role';setRole(w);queue=D.map((d,i)=>d.s===w?i:-1).filter(i=>i>=0);
+  qi=Math.max(0,queue.findIndex(i=>i>=cur));if(cur<0)qi=0;mark(-1);msg.textContent='';playQ();});
 document.getElementById('rep').onclick=e=>{rep=!rep;e.currentTarget.setAttribute('aria-pressed',rep);};
 document.getElementById('hz').onclick=e=>{const on=document.body.classList.toggle('hidezh');e.currentTarget.setAttribute('aria-pressed',on);
   document.querySelectorAll('.zh.peek').forEach(z=>z.classList.remove('peek'));msg.textContent=on?'點模糊的中文可以偷看':'';};
